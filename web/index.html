@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeendAlert - Driver Sleep Detection</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: #e8ecf4;
+  background: linear-gradient(135deg, #0f1b33, #1b2a4a);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 32px 16px;
+  transition: background 0.3s;
+}
+body.alarm { background: linear-gradient(135deg, #5c0a0a, #b3261e); }
+.card {
+  width: 100%;
+  max-width: 720px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 20px;
+  padding: 28px;
+  text-align: center;
+}
+h1 { margin: 0; font-size: 2.2rem; letter-spacing: 1px; }
+.subtitle { margin: 6px 0 24px; color: #9fb0d0; }
+.video-box {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #000;
+  border: 3px solid #3b4a6b;
+  aspect-ratio: 4 / 3;
+}
+video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+.placeholder {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  color: #6f7f9f; font-size: 1.1rem;
+}
+#status {
+  display: inline-block;
+  margin: 20px 0 6px;
+  padding: 10px 28px;
+  border-radius: 999px;
+  font-size: 1.4rem;
+  font-weight: 700;
+  background: #2a3858;
+  color: #cfd8ea;
+}
+#status[data-state="open"] { background: #1e7a46; color: #fff; }
+#status[data-state="closed"] { background: #c98a00; color: #fff; }
+#status[data-state="alarm"] { background: #fff; color: #b3261e; }
+#status[data-state="noface"] { background: #4a5368; color: #fff; }
+button {
+  margin-top: 16px;
+  padding: 14px 40px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #fff;
+  background: #3d7bfd;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+}
+button:hover { background: #2f66d8; }
+button:disabled { background: #3b4a6b; cursor: default; }
+.steps { margin: 28px 0 0; padding: 0; list-style: none; display: flex; gap: 12px; }
+.steps li {
+  flex: 1;
+  padding: 14px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 0.9rem;
+  color: #b8c4de;
+}
+.steps b { display: block; font-size: 1.4rem; margin-bottom: 4px; }
+.note { margin-top: 22px; font-size: 0.8rem; color: #7f8fb0; }
+@media (max-width: 560px) { .steps { flex-direction: column; } }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>NeendAlert</h1>
+  <p class="subtitle">Driver sleep detection using deep learning</p>
+
+  <div class="video-box">
+    <div class="placeholder">Camera is off</div>
+    <video id="video" autoplay playsinline muted></video>
+  </div>
+
+  <div id="status">Ready</div><br>
+  <button id="start">Start camera</button>
+
+  <ul class="steps">
+    <li><b>1</b>Camera finds your face</li>
+    <li><b>2</b>CNN checks if eyes are open or closed</li>
+    <li><b>3</b>Alarm sounds after 2 seconds</li>
+  </ul>
+  <p class="note">Educational project. Not a certified safety device.</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"></script>
+<script type="module" src="script.js"></script>
+<script>
+// colours the status box and flashes the page, using the text that script.js writes
+const status = document.getElementById("status");
+const placeholder = document.querySelector(".placeholder");
+new MutationObserver(() => {
+  const text = status.textContent;
+  const state = text === "WAKE UP!" ? "alarm" : text === "Eyes open" ? "open"
+    : text === "Eyes closed" ? "closed" : text === "No face" ? "noface" : "";
+  status.dataset.state = state;
+  document.body.classList.toggle("alarm", state === "alarm");
+  if (state) placeholder.style.display = "none";
+}).observe(status, { childList: true, characterData: true, subtree: true });
+</script>
+</body>
+</html>
