@@ -5,7 +5,6 @@ import torch
 from PIL import Image
 
 from torchvision import transforms as T
-
 from train import basic
 
 mlflow.set_tracking_uri("sqlite:///mlflow.db")
